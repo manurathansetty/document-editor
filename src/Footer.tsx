@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
-import { loginUser, signupUser } from "./fetch-functions/user";
 import { ToastContainer, toast } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
-import { getDocuments } from "./fetch-functions/documentHandling";
+import { useDispatch } from 'react-redux'
+import type { AppDispatch } from './store'
+import { loginUserThunk, signupUserThunk } from './features/users/userThunks'
+import { fetchDocumentsThunk } from './features/documents/documentsThunks'
 
-export default function Footer({ updatePanelItems }: { updatePanelItems: any }) {
+export default function Footer({ updatePanelItems: _updatePanelItems }: { updatePanelItems: any }) {
+    const dispatch = useDispatch<AppDispatch>()
+    // const user = useSelector((state: RootState) => state.user)
     const [userName, setUserName] = useState(sessionStorage.getItem("name") || "World !");
     const [showPopup, setShowPopup] = useState(false);
     const [username, setUsername] = useState("");
@@ -17,22 +21,11 @@ export default function Footer({ updatePanelItems }: { updatePanelItems: any }) 
     }, [userName]);
 
     useEffect(() => {
-        if(sessionStorage.getItem("email")) {
-            getDocuments(sessionStorage.getItem("email") || "").then((result) => {
-                if(result.success) {
-
-                    const documents = result.documents.map((document: any) => {
-                        return {
-                            id: document.content,
-                            title: document.title
-                        }
-                    });
-
-                    updatePanelItems(documents);
-                }
-            });
+        const email = sessionStorage.getItem("email") || ""
+        if (email) {
+            dispatch(fetchDocumentsThunk({ email }))
         }
-    }, []);
+    }, [dispatch]);
 
     useEffect(() => {
         const handleEsc = (event: KeyboardEvent) => {
@@ -68,36 +61,33 @@ export default function Footer({ updatePanelItems }: { updatePanelItems: any }) 
         };
 
         if (popupText === "Sign In") {
-            loginUser(email, password).then((result) => {
-                if (result.success) {
-                    sessionStorage.setItem("username", result.user);
-                    sessionStorage.setItem("name", result.user);
-                    sessionStorage.setItem("email", email);
-                    saveUserToSession(result.user);
-                    toast.success("Logged in successfully");
-
-                    const documents = result.documents.map((document: any) => {
-                        return {
-                            id: document.content,
-                            title: document.title
-                        }
-                    });
-                    updatePanelItems(documents);
-                    setShowPopup(false);
-                } else {
-                    toast.error("Failed to login");
-                }
-            });
+            dispatch(loginUserThunk({ email, password }))
+                .unwrap()
+                .then((result) => {
+                    if (result.success) {
+                        sessionStorage.setItem("username", result.user);
+                        sessionStorage.setItem("name", result.user);
+                        sessionStorage.setItem("email", email);
+                        saveUserToSession(result.user);
+                        toast.success("Logged in successfully");
+                        dispatch(fetchDocumentsThunk({ email }))
+                        setShowPopup(false);
+                    } else {
+                        toast.error("Failed to login");
+                    }
+                })
         } else if (popupText === "Sign Up") {
-            signupUser(username, email, password).then((result) => {
-                if (result.success) {
-                    saveUserToSession(result.user);
-                    toast.success("Signed up successfully");
-                    setShowPopup(false);
-                } else {
-                    toast.error("Failed to sign up");
-                }
-            });
+            dispatch(signupUserThunk({ username, email, password }))
+                .unwrap()
+                .then((result) => {
+                    if (result.success) {
+                        saveUserToSession(result.user);
+                        toast.success("Signed up successfully");
+                        setShowPopup(false);
+                    } else {
+                        toast.error("Failed to sign up");
+                    }
+                })
         }
     };
 

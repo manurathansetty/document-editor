@@ -1,8 +1,10 @@
 import express, { Request, Response } from 'express'
 import pool from './db'
 import cors from 'cors'
+import dotenv from 'dotenv'
 // import { genAiAssistant } from './aiAssistant'
 
+dotenv.config()
 const app = express()
 app.use(express.json())
 app.use(

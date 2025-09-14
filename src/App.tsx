@@ -3,30 +3,18 @@ import Texteditor from "./Texteditor";
 import Footer from "./Footer";
 import { useState } from "react";
 import { Menu, X } from "lucide-react"; // hamburger + close icons
+import { useSelector } from 'react-redux'
+import type { RootState } from './store'
 
 export default function App() {
-  const [panelItems, setPanelItems] = useState([
-    { id: 1, title: "Welcome to your first document" }
-  ]);
-
-  const [displayContent, setDisplayContent] = useState("");
-  const [title, setCurrentTitle] = useState("");
+  const displayContent = useSelector((state: RootState) => state.documents.currentId) || ""
+  const title = useSelector((state: RootState) => state.documents.currentTitle)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  const addNewDocumentBox = (name: string) => {
-    const newId = Date.now();
-    setPanelItems([...panelItems, { id: newId, title: name || `Untitled` }]);
+  const addNewDocumentBox = (_name: string) => {
+    // kept for compatibility with Texteditor; no-op for now
   };
-
-  const updatePanelItems = (items: any) => {
-    setPanelItems(items);
-  };
-
-  const selectedDocument = (content: any) => {
-    setDisplayContent(content.id);
-    setCurrentTitle(content.title);
-    setIsSidebarOpen(false);
-  };
+  
 
   return (
     <div className="flex flex-col h-screen relative">
@@ -45,7 +33,7 @@ export default function App() {
           className={`fixed inset-y-0 left-0 w-64 bg-white dark:bg-gray-900 shadow-lg transform transition-transform duration-300 ease-in-out z-40
           ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"} md:static md:translate-x-0 md:w-1/4`}
         >
-          <Sidebar panelItems={panelItems} selectedDocument={selectedDocument} />
+          <Sidebar />
         </div>
 
         {/* Right Editor */}
@@ -54,15 +42,15 @@ export default function App() {
             addNewDocumentBox={addNewDocumentBox}
             displayContent={displayContent}
             currentTitle={title}
-            panelItems={panelItems}
-            updatePanelItems={updatePanelItems}
+            panelItems={[]}
+            updatePanelItems={(/* items: any */) => { /* temporarily keep prop until full migration */ }}
           />
         </div>
       </div>
 
       {/* Footer */}
       <footer className="h-8 flex items-center justify-between px-4 bg-gray-200 dark:bg-gray-800">
-        <Footer updatePanelItems={updatePanelItems} />
+        <Footer updatePanelItems={(/* items: any */) => { /* temporarily keep prop until full migration */ }} />
       </footer>
     </div>
   );

@@ -5,18 +5,21 @@ import StarterKit from "@tiptap/starter-kit"
 import { Bold, Italic, Heading1, Heading2 } from "lucide-react"
 import Placeholder from "@tiptap/extension-placeholder"
 import { Callout } from "./extensions/Callout"
-import { saveDocument } from "./fetch-functions/documentHandling"
 import { toast } from "react-toastify"
+import { useDispatch } from 'react-redux'
+import type { AppDispatch } from './store'
+import { saveDocumentThunk } from './features/documents/documentsThunks'
 
 interface TexteditorProps {
     addNewDocumentBox: (name: string) => void
     displayContent: string
     currentTitle: string
-    panelItems: Array<{ id: any; title: string }>
-    updatePanelItems: (items: any) => void
+    panelItems?: Array<{ id: any; title: string }>
+    updatePanelItems?: (items: any) => void
 }
 
-export default function Texteditor({ addNewDocumentBox, displayContent, currentTitle, panelItems, updatePanelItems }: TexteditorProps) {
+export default function Texteditor({ addNewDocumentBox, displayContent, currentTitle, panelItems = [], updatePanelItems = () => {} }: TexteditorProps) {
+    const dispatch = useDispatch<AppDispatch>()
     const [isDark] = useState(
         document.documentElement.classList.contains("dark")
     )
@@ -121,37 +124,37 @@ export default function Texteditor({ addNewDocumentBox, displayContent, currentT
         if (!username) return
 
         const html = editor.getHTML()
-        saveDocument(html, username, documentName).then((res) => {
-            if (res.success) {
-                const isUpdate = res.message === "Document updated"
-                toast.success(isUpdate ? "Document updated" : "Document saved successfully")
+        dispatch(saveDocumentThunk({ document: html, username, documentName }))
+            .unwrap()
+            .then((res) => {
+                if (res?.success) {
+                    const isUpdate = res.message === "Document updated"
+                    toast.success(isUpdate ? "Document updated" : "Document saved successfully")
 
-                const savedTitle = res.document?.title || documentName
+                    const savedTitle = res.document?.title || documentName
 
-                // If Untitled exists in sidebar, rename that entry instead of adding a new one
-                if (!isUpdate && savedTitle) {
-                    const idx = [...panelItems].reverse().findIndex((d) => d.title === 'Untitled')
-                    if (idx !== -1) {
-                        const actualIndex = panelItems.length - 1 - idx
-                        const renamed = panelItems.map((d, i) => i === actualIndex ? { ...d, title: savedTitle, id: html } : d)
-                        updatePanelItems(renamed)
-                    } else {
-                        addNewDocumentBox(savedTitle)
+                    if (!isUpdate && savedTitle) {
+                        const idx = [...panelItems].reverse().findIndex((d) => d.title === 'Untitled')
+                        if (idx !== -1) {
+                            const actualIndex = panelItems.length - 1 - idx
+                            const renamed = panelItems.map((d, i) => i === actualIndex ? { ...d, title: savedTitle, id: html } : d)
+                            updatePanelItems(renamed)
+                        } else {
+                            addNewDocumentBox(savedTitle)
+                        }
                     }
-                }
 
-                // On update, refresh the item's content so switching shows latest
-                if (isUpdate && savedTitle) {
-                    const updated = panelItems.map((d) => d.title === savedTitle ? { ...d, id: html } : d)
-                    updatePanelItems(updated)
-                }
+                    if (isUpdate && savedTitle) {
+                        const updated = panelItems.map((d) => d.title === savedTitle ? { ...d, id: html } : d)
+                        updatePanelItems(updated)
+                    }
 
-                setDocumentName(savedTitle)
-                setShowPopup(false)
-            } else {
-                toast.info(res.message || "Failed to save document")
-            }
-        })
+                    setDocumentName(savedTitle)
+                    setShowPopup(false)
+                } else {
+                    toast.info(res?.message || "Failed to save document")
+                }
+            })
     }
 
     const handleNewDocument = () => {

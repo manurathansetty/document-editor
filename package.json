@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "2.9.0",
     "@tailwindcss/vite": "^4.1.12",
     "@tiptap/extension-placeholder": "^3.4.1",
     "@tiptap/extension-text-style": "^3.4.1",
@@ -20,6 +21,7 @@
     "lucide-react": "^0.542.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "react-redux": "9.2.0",
     "react-toastify": "^11.0.5",
     "tailwindcss": "^4.1.12"
   },
