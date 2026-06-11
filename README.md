@@ -1,75 +1,72 @@
-**📄 Document Editor Web Application**
+# Document Editor
 
-A full-stack document editor application built with React + TypeScript + Vite on the frontend and Node.js + PostgreSQL on the backend.
-This app provides a secure, responsive, and feature-rich environment for managing and editing documents with ease.
+A full-stack rich-text document editor: React + TipTap + Tailwind on the frontend, Express + PostgreSQL on the backend, with login-based, per-user document storage.
 
-**🚀 Features**
+![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![TipTap](https://img.shields.io/badge/TipTap-editor-black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
-🔐 Login-based document handling – Secure user authentication and access control.
+## What it is
 
-📝 Text editing – Powered by TipTap
+A Notion-style editing playground built to explore TipTap and full-stack TypeScript. You can try the editor without an account; once you sign up and log in, your documents are saved to PostgreSQL and reloaded per user. It includes a custom-built TipTap extension for info/warning callout blocks.
 
-⚡ Info & warning callbacks – Get instant feedback and alerts while working with documents.
+## Features
 
-📱 Mobile responsive – Optimized UI/UX across devices for a smooth editing experience.
+- Rich-text editing powered by TipTap (StarterKit) — bold, italic, headings, placeholder text
+- Custom **Callout** extension: type `/callout` or `/callout warning` to insert styled info/warning blocks, with `Shift+Enter` to exit the block
+- Email/password signup and login; documents are saved and listed per user
+- Save-or-update by title (re-saving a document with the same name updates it)
+- Dark mode toggle
+- Mobile-responsive layout with a slide-in sidebar drawer
+- Toast notifications for feedback (react-toastify)
 
-**🛠️ Tech Stack**
+## Tech stack
 
-**Frontend**
+**Frontend** (repo root): React 19, TypeScript, Vite, Tailwind CSS 4, TipTap 3, Framer Motion, lucide-react, react-toastify
 
-React (with Vite for fast builds)
+**Backend** (`backend/`): Node.js, Express 5, TypeScript, `pg` (node-postgres)
 
-TypeScript
+## Getting started
 
-Tailwind CSS
+### 1. Database
 
-TipTap editor
+Create a local PostgreSQL database and configure the connection in `backend/src/db.ts` (user, password, host, port, database). The app expects two tables:
 
-**Backend**
+```sql
+CREATE TABLE users (
+  username TEXT,
+  email    TEXT,
+  password TEXT
+);
 
-Node.js / Express.js
-PostgreSQL
+-- note: documents.username stores the owner's email
+CREATE TABLE documents (
+  username TEXT,
+  title    TEXT,
+  content  TEXT
+);
+```
 
-**⚙️ Setup & Installation**
+### 2. Backend
 
-**1️⃣ Clone the repository**
-git clone https://github.com/your-username/document-editor.git
-cd document-editor
-
-**2️⃣ Backend Setup**
+```bash
 cd backend
 npm install
+npm run dev   # http://localhost:3000
+```
 
+### 3. Frontend
 
-**Configure your PostgreSQL connection in backend/db.ts:**
-
-This runs on local postgres hence you can add your local postgres user name and password for logging in
-
-
-**Run the backend:**
-
-npm run dev
-runs on **http://localhost:3000**
-
-**3️⃣ Frontend Setup**
-cd frontend
+```bash
 npm install
-npm run dev
+npm run dev   # http://localhost:4200
+```
 
+The frontend's API base URL is defined as `BACKEND_URL` in `src/fetch-functions/user.ts` and `src/fetch-functions/documentHandling.ts` (currently `/api`). For local development, point it at the backend, e.g. `http://localhost:3000/api`.
 
-**App will start at:**
-👉 http://localhost:4200
+> This is a learning project — authentication is intentionally minimal (plain credential checks, no hashing or sessions). Don't use it as-is for anything sensitive.
 
-**📂 Project Structure**
+---
 
-document-editor/
-│── backend/       # Node.js + Express backend
-│── frontend/      # React + Vite frontend
-│── database/      # PostgreSQL schema & migration scripts
-│── README.md      # Project documentation
-
-**🔑 Authentication Flow**
-
-Users log in using their credentials.
-Only authenticated users can create & save documents.
-Whilst without logging in you can explore the document editing options but cannot save.
+Built by [Manu Rathan Setty](https://manurathansetty.github.io)
